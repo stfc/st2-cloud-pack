@@ -117,7 +117,7 @@ wazuh_accounts:
     required: true
     properties:
       name:
-        description: "Name of the wazuh Indexer account"
+        description: "Name of the wazuh account (Indexer and API)"
         type: "string"
         secret: false
         required: true
