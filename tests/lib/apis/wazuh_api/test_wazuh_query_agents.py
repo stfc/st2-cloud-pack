@@ -3,6 +3,8 @@ from unittest.mock import Mock, patch
 import pytest
 
 from apis.wazuh_api.wazuh_query_agents import (
+    _get_openstack_agent_ids,
+    _get_openstack_agents,
     _get_openstack_server_ids,
     _query_agents,
     _wazuh_get_labels_for_agent,
@@ -262,6 +264,79 @@ def test_wazuh_list_servers_by_os(mock_query, comparison, expected_query):
         values=["name"],
         query=expected_query,
     )
+
+
+@pytest.fixture(name="openstack_agents")
+def fixture_openstack_agents():
+    """Provide valid and invalid Wazuh agents with distinct agent IDs."""
+    return [
+        {"id": "001", "name": "server-001682d2-79a2-41b9-af7f-c553f7d67b0d"},
+        {"id": "002", "name": "server-without-uuid"},
+        {"id": "003", "name": "openstack-vm-aabbccdd-1234-5678-90ab-cdef12345678"},
+        {"id": "004", "name": "server-1234-invalid-uuid"},
+        {"id": "005", "name": "server-AABBCCDD-1234-5678-90AB-CDEF12345678"},
+        {"id": "006", "name": "001682d2-79a2-41b9-af7f-c553f7d67b0d"},
+        {"id": "007", "name": "server-aabbccdd-1234-5678-90ab-cdef12345678-extra"},
+    ]
+
+
+@pytest.mark.parametrize("selection", ["mixed", "invalid", "empty"])
+def test_get_openstack_agents(openstack_agents, selection):
+    """
+    WHAT IT TESTS:
+        Verifies `_get_openstack_agents()` returns tuples containing the
+        original agent dictionary and its OpenStack Server UUID.
+
+    HOW IT WORKS:
+        Tests mixed valid and invalid agents, invalid agents only, and
+        empty input. Checks the UUID case, agent data and result order.
+
+    WHY IT PREVENTS BUGS:
+        Ensures invalid agents are excluded and the association between
+        each Wazuh agent and its OpenStack Server UUID is preserved.
+    """
+    if selection == "mixed":
+        agents = openstack_agents
+        expected = [
+            (agents[0], "001682d2-79a2-41b9-af7f-c553f7d67b0d"),
+            (agents[2], "aabbccdd-1234-5678-90ab-cdef12345678"),
+            (agents[4], "AABBCCDD-1234-5678-90AB-CDEF12345678"),
+        ]
+    elif selection == "invalid":
+        agents = [openstack_agents[i] for i in (1, 3, 5, 6)]
+        expected = []
+    else:
+        agents = []
+        expected = []
+
+    assert _get_openstack_agents(agents) == expected
+
+
+@pytest.mark.parametrize(
+    "indices, expected_ids",
+    [
+        ((0, 1, 2, 3, 4, 5, 6), ["001", "003", "005"]),
+        ((1, 3, 5, 6), []),
+        ((), []),
+    ],
+)
+def test_get_openstack_agent_ids(openstack_agents, indices, expected_ids):
+    """
+    WHAT IT TESTS:
+        Verifies `_get_openstack_agent_ids()` returns Wazuh Agent IDs
+        only for agents corresponding to OpenStack Servers.
+
+    HOW IT WORKS:
+        Selects mixed agents, invalid agents only, and empty input from
+        the fixture and compares the returned IDs with the expected IDs.
+
+    WHY IT PREVENTS BUGS:
+        Ensures Wazuh Agent IDs are returned instead of OpenStack UUIDs,
+        invalid agents are excluded, and the original order is preserved.
+    """
+    agents = [openstack_agents[i] for i in indices]
+
+    assert _get_openstack_agent_ids(agents) == expected_ids
 
 
 @pytest.mark.parametrize(
