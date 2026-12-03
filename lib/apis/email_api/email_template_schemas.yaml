@@ -110,3 +110,10 @@ decom_capi_image:
     affected_images_table: "No Images"
   html_filepath: "html/decom_capi_image.html.j2"
   plaintext_filepath: "plaintext/decom_capi_image.txt.j2"
+
+notify_users_of_cve:
+  schema:
+    cve_list: "No CVEs"
+    affected_table: "No Affected VMs"
+  html_filepath: "html/notify_users_of_cve.html.j2"
+  plaintext_filepath: "plaintext/notify_users_of_cve.txt.j2"
