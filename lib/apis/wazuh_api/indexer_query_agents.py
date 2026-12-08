@@ -65,13 +65,14 @@ def get_cve_list_for_agent(
         - high
     """
     logger.info(
-        "queryting the Wazuh Indexer for agent %s and severity level %s",
+        "querying the Wazuh Indexer for agent %s and severity level %s",
         agent_id,
         severity_level.value,
     )
     indexer_endpoint = wazuh_account.indexer_endpoint
     indexer_username = wazuh_account.indexer_username
     indexer_password = wazuh_account.indexer_password
+    url = f"{indexer_endpoint}/wazuh-states-vulnerabilities-*/_search"
 
     indexer_query_payload = _build_indexer_query_payload(agent_id, severity_level)
 
@@ -81,7 +82,7 @@ def get_cve_list_for_agent(
     while True:
         # Send the request to the Wazuh Indexer
         response = requests.post(
-            indexer_endpoint,
+            url,
             auth=(indexer_username, indexer_password),
             headers={"Content-Type": "application/json"},
             json=indexer_query_payload,
@@ -124,7 +125,7 @@ def get_cve_list_for_agent_list(
         - high
     """
     logger.info(
-        "queryting the Wazuh Indexer for %s agents and severity level %s",
+        "querying the Wazuh Indexer for %s agents and severity level %s",
         len(agent_id_list),
         severity_level.value,
     )
