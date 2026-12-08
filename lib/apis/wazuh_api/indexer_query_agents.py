@@ -1,3 +1,4 @@
+from typing import List
 import logging
 import requests
 from apis.wazuh_api.structs.wazuh_account import WazuhAccount
@@ -108,6 +109,33 @@ def get_cve_list_for_agent(
         "returning a list of %s CVE hits for agent %s and severity level %s",
         len(all_hits),
         agent_id,
+        severity_level.value,
+    )
+    return all_hits
+
+
+def get_cve_list_for_agent_list(
+    wazuh_account: WazuhAccount, agent_id_list: List[str], severity_level: SeverityLevel
+):
+    """
+    get information for the entire list of CVEs affecting a list of
+    Wazuh agent IDs, with a given serverity level:
+        - critical
+        - high
+    """
+    logger.info(
+        "queryting the Wazuh Indexer for %s agents and severity level %s",
+        len(agent_id_list),
+        severity_level.value,
+    )
+    all_hits = []
+    for agent_id in agent_id_list:
+        hits = get_cve_list_for_agent(wazuh_account, agent_id, severity_level)
+        all_hits.extend(hits)
+    logger.info(
+        "returning a list of %s CVE hits for %s agents and severity level %s",
+        len(all_hits),
+        len(agent_id_list),
         severity_level.value,
     )
     return all_hits

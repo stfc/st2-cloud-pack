@@ -1,7 +1,10 @@
-from unittest.mock import patch
+from unittest.mock import patch, call
 
 from apis.wazuh_api.enums.severity_level import SeverityLevel
-from apis.wazuh_api.indexer_query_agents import get_cve_list_for_agent
+from apis.wazuh_api.indexer_query_agents import (
+    get_cve_list_for_agent,
+    get_cve_list_for_agent_list,
+)
 from apis.wazuh_api.structs.wazuh_account import WazuhAccount
 
 
@@ -44,4 +47,25 @@ def test_get_cve_list_for_agent(mock_post):
     assert payload["query"]["bool"]["must"] == [
         {"match_phrase": {"agent.id": "001"}},
         {"match_phrase": {"vulnerability.severity": "Critical"}},
+    ]
+
+
+@patch("apis.wazuh_api.indexer_query_agents.get_cve_list_for_agent")
+def test_get_cve_list_for_agent_list(mock_get_cve):
+    """
+    verify that CVEs from multiple agents are combined into a single list
+    and that each agent is queried with the correct account and severity level.
+    """
+    # Mock the results returned for each agent.
+    mock_get_cve.side_effect = [["CVE-2024-0001"], ["CVE-2024-0002"]]
+
+    result = get_cve_list_for_agent_list("account", ["001", "002"], SeverityLevel.HIGH)
+
+    # Verify that the results are combined correctly.
+    assert result == ["CVE-2024-0001", "CVE-2024-0002"]
+
+    # Verify that the function is called correctly for each agent.
+    assert mock_get_cve.call_args_list == [
+        call("account", "001", SeverityLevel.HIGH),
+        call("account", "002", SeverityLevel.HIGH),
     ]
