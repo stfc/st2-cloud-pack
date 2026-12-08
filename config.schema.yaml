@@ -111,29 +111,45 @@ icinga_accounts:
 wazuh_accounts:
   type: "array"
   required: true
-  description: Wazuh account
+  description: Wazuh accounts (Indexer and API)
   items:
     type: "object"
     required: true
     properties:
       name:
-        description: "Name of the wazuh account"
+        description: "Name of the wazuh account (Indexer and API)"
         type: "string"
         secret: false
         required: true
-      username:
+      api_username:
         type: "string"
-        description: "Username for wazuh"
+        description: "Username for wazuh API"
         secret: false
         required: true
-      password:
+      api_password:
         type: "string"
-        description: "Password for wazuh"
+        description: "Password for wazuh API"
         required: true
         secret: true
-      wazuh_endpoint:
+      api_endpoint:
         type: "string"
-        description: "Wazuh endpoint (URL and port). E.g. https://wazuh.matrix.net:55000/"
+        description: "Wazuh API endpoint (URL and port). E.g. https://wazuh.matrix.net:55000/"
+        required: true
+        secret: false
+        default: ""
+      indexer_username:
+        type: "string"
+        description: "Username for wazuh Indexer"
+        secret: false
+        required: true
+      indexer_password:
+        type: "string"
+        description: "Password for wazuh Indexer"
+        required: true
+        secret: true
+      indexer_endpoint:
+        type: "string"
+        description: "Wazuh Indexer endpoint (URL and port). E.g. https://wazuh.matrix.net:9200/"
         required: true
         secret: false
         default: ""
@@ -228,6 +244,15 @@ sensor_cloud_account:
     - dev
     - prod
 
+sensor_netbox_account:
+  description: Which netbox account sensors requiring an netbox connection will use
+  type: "string"
+  required: true
+  default: "dev"
+  enum:
+    - dev
+    - prod
+
 sensor_source_cloud:
   description: The source cloud from which the sensor will apply updates
   type: "string"
@@ -267,9 +292,6 @@ hypervisor_sensor:
     uptime_limit:
       type: "number"
       description: "Number of uptime days before marking hypervisor for maintenance"
-    state_expire_after:
-      type: "integer"
-      description: "Number of seconds before forcefully deleting previous state to update hypervisors stuck in a state"
 
 flavor_sensor:
   description: "Flavor sensor specific settings."
