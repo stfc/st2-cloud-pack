@@ -1,7 +1,7 @@
 import logging
 import pynetbox
 import requests
-from apis.netbox_api.query_netbox import get_hypervisors_by_environment_and_status
+from apis.netbox_api.query_netbox import get_hypervisors
 from apis.netbox_api.structs.netbox_account import NetboxAccount
 
 logger = logging.getLogger(__name__)
@@ -19,9 +19,7 @@ def query_netbox_for_hypervisor_firmware_date(
     """
 
     try:
-        hypervisors = get_hypervisors_by_environment_and_status(
-            netbox_account, environment, status
-        )
+        hypervisors = get_hypervisors(netbox_account, environment, status)
     except pynetbox.RequestError:
         logger.exception("NetBox returned an API error")
         raise
