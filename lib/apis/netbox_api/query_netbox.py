@@ -13,33 +13,39 @@ STAGING_HV_SLUGS = [
 ]
 ALL_HV_SLUGS = PROD_HV_SLUGS + STAGING_HV_SLUGS
 
+HV_SLUGS_BY_ENVIRONMENT = {
+    "prod": PROD_HV_SLUGS,
+    "staging": STAGING_HV_SLUGS,
+    "all": ALL_HV_SLUGS,
+}
 
-def get_hypervisors_by_environment_and_status(
+
+def build_hypervisor_filters(
+    environment: str,
+    status: str,
+) -> dict[str, str | list[str]]:
+    """Build NetBox filters from user-supplied parameters."""
+    environment_key = environment.strip().casefold()
+    status_key = status.strip().casefold()
+
+    try:
+        slugs = HV_SLUGS_BY_ENVIRONMENT[environment_key]
+    except KeyError:
+        raise ValueError(f"Unsupported environment: {environment!r}") from None
+
+    filters: dict[str, str | list[str]] = {"role": slugs}
+    if status_key != "any":
+        filters["status"] = status_key
+
+    return filters
+
+
+def get_hypervisors(
     netbox_account: NetboxAccount,
     environment: str,
     status: str,
 ) -> list:
-    """
-    gets hypervisors by status and platform from Netbox
-    :param netbox_account: NetboxAccount
-    :param environment: String of what environment to query ("prod", "staging", "all")
-    :param status: String of what status to query
-    ("active", "offline", "planned", "staged", "failed", "inventory", "decommissioning"
-    or "any")
-    """
-
-    if environment.strip().casefold() == "prod":
-        slugs = PROD_HV_SLUGS
-    elif environment.strip().casefold() == "staging":
-        slugs = STAGING_HV_SLUGS
-    elif environment.strip().casefold() == "all":
-        slugs = ALL_HV_SLUGS
-    else:
-        raise ValueError(f"Unsupported environment: {environment!r}")
-
-    filters: dict[str, str | list[str]] = {"role": slugs}
-    if status.strip().casefold() != "any":
-        filters["status"] = status
+    filters = build_hypervisor_filters(environment, status)
 
     nb = pynetbox.api(netbox_account.netbox_endpoint, token=netbox_account.api_token)
     hypervisors = list(nb.dcim.devices.filter(**filters))
