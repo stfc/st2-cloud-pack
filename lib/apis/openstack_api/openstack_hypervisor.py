@@ -73,7 +73,11 @@ class Hypervisor:
 
         hypervisor.system_info = HypervisorSysInfo(
             uptime_days=int(dictionary["hypervisor_uptime_days"]),
-            os_version=Platform(dictionary["platform"].id),
+            os_version=(
+                Platform(dictionary["platform"].id)
+                if dictionary["platform"]
+                else Platform.UNKNOWN
+            ),
             fw_patch_date=dictionary["fw_date"],
         )
 

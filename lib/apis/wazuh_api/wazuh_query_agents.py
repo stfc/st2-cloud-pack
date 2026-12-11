@@ -7,10 +7,10 @@ from apis.wazuh_api.structs.wazuh_account import WazuhAccount
 logger = logging.getLogger(__name__)
 
 
-def _get_openstack_server_ids(agents: List) -> List:
+def _get_openstack_agents(agents: List) -> List:
     """
-    Ancillary function to get the list of OpenStack Server IDs
-    from a list of Wazuh Agents
+    Ancillary function to get the list of Wazuh agents
+    for OpenStack Servers
 
     NOTE:
     The proper way to implement this would be by getting the
@@ -36,16 +36,34 @@ def _get_openstack_server_ids(agents: List) -> List:
         except ValueError:
             logger.error("failed to get Server ID for Agent ID %s", agent_id)
     """
-    server_id_list = []
     uuid_regex = re.compile(
         r"^.+-([a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12})$"
     )
+    out = []
     for agent in agents:
         match = uuid_regex.search(agent["name"])
         if match:
             uuid = match.group(1)
-            server_id_list.append(uuid)
-    return server_id_list
+            out.append((agent, uuid))
+    return out
+
+
+def _get_openstack_server_ids(agents: List) -> List:
+    """
+    Ancillary function to get the list of OpenStack Server IDs
+    from a list of Wazuh Agents.
+    """
+    data = _get_openstack_agents(agents)
+    return [server_id for agent, server_id in data]
+
+
+def _get_openstack_agent_ids(agents: List) -> List:
+    """
+    Ancillary function to get the list of Wazuh Agent IDs
+    that correspond to OpenStack Servers
+    """
+    data = _get_openstack_agents(agents)
+    return [agent["id"] for agent, server_id in data]
 
 
 def _query_agents(

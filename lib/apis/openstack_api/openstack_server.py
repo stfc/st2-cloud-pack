@@ -555,6 +555,12 @@ def get_server_owner_email(conn: Connection, server_id: str) -> str:
         logger.critical(error_msg)
         raise SDKException(error_msg)
 
+    # some people are registered twice with 2 versions of their
+    # email address, one lower case and one camel case
+    # we just return one version, to prevent some automations
+    # from pontentially sending 2 messages to those users
+    user_email = user_email.casefold()
+
     logger.info(
         "returning email address %s for the owner of server %s", user_email, server_id
     )
