@@ -689,8 +689,34 @@ def test_prioritise_os_version(_mock_connect):
             "fw_date": "2025-10-04",
         },
     )
+    mock_host4 = Hypervisor.from_dict(
+        "dev",
+        {
+            "hypervisor_name": "host4",
+            "hypervisor_server_count": 10,
+            "hypervisor_uptime_days": 10.0,
+            "hypervisor_status": "enabled",
+            "hypervisor_state": "up",
+            "hypervisor_disabled_reason": None,
+            "platform": None,
+            "fw_date": "2025-10-04",
+        },
+    )
+    mock_host5 = Hypervisor.from_dict(
+        "dev",
+        {
+            "hypervisor_name": "host5",
+            "hypervisor_server_count": 10,
+            "hypervisor_uptime_days": 10.0,
+            "hypervisor_status": "enabled",
+            "hypervisor_state": "up",
+            "hypervisor_disabled_reason": None,
+            "platform": NonCallableMock(id=21),
+            "fw_date": "2025-10-04",
+        },
+    )
 
-    mock_hypervisors = [mock_host1, mock_host2, mock_host3]
+    mock_hypervisors = [mock_host1, mock_host2, mock_host3, mock_host4, mock_host5]
 
     res = prioritise_draining(mock_hypervisors)
 
