@@ -1,0 +1,42 @@
+---
+description: Find CVEs affecting OpenStack Server and notify Users about them
+enabled: true
+entry_point: src/openstack_actions.py
+name: report_cve
+parameters:
+  timeout:
+    default: 3600
+  lib_entry_point:
+    default: workflows.report_cve.report_cve
+    immutable: true
+    type: string
+  create_openstack_connection:
+    description: "flag that when set, will create and open a openstack connection object before running action"
+    default: true
+    immutable: true
+    type: boolean
+  cloud_account:
+    description: "The clouds.yaml account to use whilst performing this action"
+    required: true
+    type: string
+    default: "dev"
+    enum:
+      - "dev"
+      - "prod"
+  wazuh_account_name:
+    type: string
+    description: "Name of Wazuh Account to use. Must be configured in in the pack settings."
+    required: true
+    default: "default"
+  smtp_account_name:
+    type: string
+    description: "Name of SMTP Account to use - must be configured in the pack config"
+    required: true
+    default: "default"
+  email_from:
+    type: string
+    description: "Email address to send email from"
+    required: true
+    default: "cloud-support@stfc.ac.uk"
+    immutable: true
+runner_type: python-script
