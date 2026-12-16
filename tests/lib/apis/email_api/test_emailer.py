@@ -276,6 +276,6 @@ def test_build_email_body_html(
     mock_css_inline_obj = mock_css_inliner.return_value
     mock_css_inline_obj.inline.assert_called_once_with("template-render-wrapper")
     mock_mime_text.assert_called_once_with(
-        mock_css_inline_obj.inline.return_value, "html"
+        mock_css_inline_obj.inline.return_value, "html", "utf-8"
     )
     assert res == mock_mime_text.return_value

@@ -135,7 +135,7 @@ class Emailer:
             # convert style tags to inline styles for emails
             inliner = CSSInliner(keep_style_tags=True)
             html_body = inliner.inline(html_body)
-            return MIMEText(html_body, "html")
+            return MIMEText(html_body, "html", "utf-8")
         return MIMEText(msg_body, "plain", "utf-8")
 
     def attach_files(self, msg: MIMEMultipart, filepaths: List[str]) -> MIMEMultipart:
