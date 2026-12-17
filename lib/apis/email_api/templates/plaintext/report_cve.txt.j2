@@ -1,0 +1,22 @@
+Dear Cloud User, 
+
+We are writing to inform you that one or more virtual machines (VMs) associated with your account have been identified as affected by the following security vulnerabilities (CVEs) with severity level {{ severity_level }} <br/><br/>
+Please take a moment to review the list of affected VMs provided below and either patch them or delete them if they are no longer needed.
+
+Here you can find the current patching policy
+"https://stfc.atlassian.net/wiki/spaces/CLOUDKB/pages/211583132/Patching+policy+of+VM+s+in+openstack"
+
+and here the instructions with remediation steps
+"https://stfc.atlassian.net/wiki/x/FgCiV"
+
+{{ "%-50s | %-40s | %s" | format("Virtual Machines", "Affected packages", "List of CVEs") }}
+{{ "-" * 50 }}-+-{{ "-" * 40 }}-+-{{ "-" * 40 }}
+{% for uuid, (server_name, project_name, packages) in cve_data.items() -%}
+    {% set vm_details = ["Server ID: " ~ uuid, "Server Name: " ~ server_name, "Project Name: " ~ project_name] -%}
+    {% set package_list = packages.items() | list -%}
+    {% for i in range([vm_details | length, package_list | length] | max) -%}
+        {% set vm_detail = vm_details[i] if i < vm_details | length else "" -%}
+        {% set package, cves = package_list[i] if i < package_list | length else ("", []) -%}
+        {{ "%-50s | %-40s | %s" | format(vm_detail, package, cves | unique | join(", ")) }}
+    {% endfor -%}
+{% endfor -%}
